@@ -1,0 +1,404 @@
+<!-- Use your code from ultimate-app-directory.html, just rename the file to index.html for GitHub Pages -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ultimate App Directory — Modern</title>
+<link rel="icon" href="data:;base64,iVBORw0KGgo=">
+<style>
+  :root{
+    --bg1: #e6f0ff;
+    --bg2: #f8eeff;
+    --card: #ffffff;
+    --accent1: #4f46e5;
+    --accent2: #7c3aed;
+    --muted: #6b7280;
+    --glass: rgba(255,255,255,0.6);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(135deg,var(--bg1), var(--bg2));
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    color:#111827;
+    padding:28px;
+  }
+  .container{max-width:1200px;margin:0 auto;}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{
+    width:56px;height:56px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent1),var(--accent2));
+    display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;
+    box-shadow: 0 6px 18px rgba(99,102,241,0.18);
+  }
+  h1{margin:0;font-size:24px;line-height:1.05}
+  .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .controls{display:flex;gap:10px;align-items:center}
+  .search {
+    position:relative;
+  }
+  .search input{
+    padding:12px 14px 12px 40px;border-radius:12px;border:1px solid rgba(15,23,42,0.06);width:320px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.6));
+    box-shadow: 0 6px 18px rgba(12,13,35,0.04);
+    transition:box-shadow .18s,transform .12s;
+  }
+  .search input:focus{outline:none;box-shadow:0 8px 30px rgba(99,102,241,0.12); transform:translateY(-2px)}
+  .search .icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px}
+  select, button{
+    padding:10px 14px;border-radius:10px;border:1px solid rgba(15,23,42,0.06);background:white;
+    cursor:pointer;font-weight:600;
+  }
+  .actions{display:flex;gap:8px;align-items:center}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.85));
+    border-radius:14px;padding:16px;border:1px solid rgba(15,23,42,0.04);
+    box-shadow: 0 10px 30px rgba(2,6,23,0.04);
+    transition:transform .18s, box-shadow .18s, opacity .3s;
+    overflow:hidden;
+    opacity:0; transform:translateY(8px);
+  }
+  .card.visible{opacity:1;transform:none}
+  .card:hover{transform:translateY(-6px);box-shadow:0 18px 50px rgba(2,6,23,0.08)}
+  .catTitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .catTitle h3{margin:0;font-size:16px;color:var(--accent2)}
+  .appList{display:flex;flex-direction:column;gap:10px}
+  .appRow{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;background:linear-gradient(90deg,rgba(124,58,237,0.03), rgba(79,70,229,0.02)); border:1px solid rgba(15,23,42,0.02);transition:transform .12s,box-shadow .12s}
+  .appRow:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(99,102,241,0.06)}
+  .appName{display:flex;gap:12px;align-items:center}
+  .favicon{width:36px;height:36px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent2);box-shadow:0 6px 18px rgba(124,58,237,0.06);flex-shrink:0}
+  .meta{font-size:12px;color:var(--muted)}
+  .btns{display:flex;gap:8px;align-items:center;transition:opacity .18s, transform .18s}
+  .btn{padding:8px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+  .btn.open{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;box-shadow:0 10px 30px rgba(99,102,241,0.12)}
+  .btn.copy{background:transparent;border:1px solid rgba(15,23,42,0.06);}
+  .toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  .tag{padding:6px 10px;border-radius:999px;font-size:13px;background:rgba(124,58,237,0.08);color:var(--accent2);cursor:pointer;border:1px solid rgba(124,58,237,0.06)}
+  .footer{margin-top:20px;color:var(--muted);font-size:13px;text-align:center}
+  /* hover: show buttons clearly */
+  .appRow .btns{opacity:0;transform:translateX(6px)}
+  .appRow:hover .btns{opacity:1;transform:none}
+  /* make buttons always visible for small screens */
+  @media (max-width:720px){
+    .search input{width:180px}.brand h1{font-size:18px}
+    .appRow .btns{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="logo">AD</div>
+      <div>
+        <h1>Ultimate App Directory</h1>
+        <div class="sub">All important apps — organized by category</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search">
+        <span class="icon">🔎</span>
+        <input id="searchInput" placeholder="Search apps, e.g. YouTube or Netflix" />
+      </div>
+
+      <select id="categorySelect" aria-label="Category select">
+        <option value="All">All</option>
+      </select>
+
+      <div class="actions">
+        <button id="copyAll" class="btn copy" title="Copy all links">Copy All</button>
+        <button id="exportCSV" class="btn copy" title="Export CSV">Export CSV</button>
+        <button id="downloadHTML" class="btn copy" title="Download current HTML">Download HTML</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainGrid" class="grid" aria-live="polite"></main>
+
+  <div class="footer">Tip: Click <strong>Open</strong> to launch an app in a new tab — your browser may block popups; if so, allow popups for this file.</div>
+</div>
+
+<script>
+// Expanded data: many categories and apps (kept light-style and realistic)
+const DATA = {
+  Entertainment: [
+    { name: 'YouTube', url: 'https://www.youtube.com' },
+    { name: 'Netflix', url: 'https://www.netflix.com' },
+    { name: 'Spotify', url: 'https://www.spotify.com' },
+    { name: 'Twitch', url: 'https://www.twitch.tv' },
+    { name: 'Disney+', url: 'https://www.disneyplus.com' },
+    { name: 'Hulu', url: 'https://www.hulu.com' },
+    { name: 'Hotstar', url: 'https://www.hotstar.com' },
+    { name: 'Vimeo', url: 'https://vimeo.com' }
+  ],
+  Business: [
+    { name: 'LinkedIn', url: 'https://www.linkedin.com' },
+    { name: 'X (Twitter)', url: 'https://x.com' },
+    { name: 'Bloomberg', url: 'https://www.bloomberg.com' },
+    { name: 'Crunchbase', url: 'https://www.crunchbase.com' },
+    { name: 'Zoom', url: 'https://zoom.us' },
+    { name: 'Google Meet', url: 'https://meet.google.com' },
+    { name: 'Calendly', url: 'https://calendly.com' }
+  ],
+  Social: [
+    { name: 'Facebook', url: 'https://www.facebook.com' },
+    { name: 'Instagram', url: 'https://www.instagram.com' },
+    { name: 'Reddit', url: 'https://www.reddit.com' },
+    { name: 'TikTok', url: 'https://www.tiktok.com' },
+    { name: 'Snapchat', url: 'https://www.snapchat.com' },
+    { name: 'Pinterest', url: 'https://www.pinterest.com' }
+  ],
+  Productivity: [
+    { name: 'Google Drive', url: 'https://drive.google.com' },
+    { name: 'Notion', url: 'https://www.notion.so' },
+    { name: 'Trello', url: 'https://trello.com' },
+    { name: 'Slack', url: 'https://slack.com' },
+    { name: 'Asana', url: 'https://asana.com' },
+    { name: 'Evernote', url: 'https://evernote.com' },
+    { name: 'Microsoft OneDrive', url: 'https://onedrive.live.com' }
+  ],
+  Education: [
+    { name: 'Khan Academy', url: 'https://www.khanacademy.org' },
+    { name: 'Coursera', url: 'https://www.coursera.org' },
+    { name: 'Udemy', url: 'https://www.udemy.com' },
+    { name: 'edX', url: 'https://www.edx.org' },
+    { name: 'Duolingo', url: 'https://www.duolingo.com' },
+    { name: 'Quizlet', url: 'https://quizlet.com' }
+  ],
+  Shopping: [
+    { name: 'Amazon', url: 'https://www.amazon.com' },
+    { name: 'eBay', url: 'https://www.ebay.com' },
+    { name: 'Flipkart', url: 'https://www.flipkart.com' },
+    { name: 'Myntra', url: 'https://www.myntra.com' },
+    { name: 'Walmart', url: 'https://www.walmart.com' },
+    { name: 'AliExpress', url: 'https://www.aliexpress.com' }
+  ],
+  News: [
+    { name: 'BBC News', url: 'https://www.bbc.com/news' },
+    { name: 'CNN', url: 'https://edition.cnn.com' },
+    { name: 'Reuters', url: 'https://www.reuters.com' },
+    { name: 'The Guardian', url: 'https://www.theguardian.com' },
+    { name: 'NDTV', url: 'https://www.ndtv.com' },
+    { name: 'Times of India', url: 'https://timesofindia.indiatimes.com' }
+  ],
+  Technology: [
+    { name: 'GitHub', url: 'https://github.com' },
+    { name: 'Stack Overflow', url: 'https://stackoverflow.com' },
+    { name: 'TechCrunch', url: 'https://techcrunch.com' },
+    { name: 'Product Hunt', url: 'https://www.producthunt.com' },
+    { name: 'Medium', url: 'https://medium.com' },
+    { name: 'Dev.to', url: 'https://dev.to' }
+  ],
+  Health: [
+    { name: 'WebMD', url: 'https://www.webmd.com' },
+    { name: 'Healthline', url: 'https://www.healthline.com' },
+    { name: 'Fitbit', url: 'https://www.fitbit.com' },
+    { name: 'MyFitnessPal', url: 'https://www.myfitnesspal.com' },
+    { name: 'Headspace', url: 'https://www.headspace.com' },
+    { name: 'Calm', url: 'https://www.calm.com' }
+  ],
+  Travel: [
+    { name: 'Google Maps', url: 'https://maps.google.com' },
+    { name: 'Booking.com', url: 'https://www.booking.com' },
+    { name: 'TripAdvisor', url: 'https://www.tripadvisor.com' },
+    { name: 'Airbnb', url: 'https://www.airbnb.com' },
+    { name: 'Expedia', url: 'https://www.expedia.com' },
+    { name: 'Skyscanner', url: 'https://www.skyscanner.com' }
+  ],
+  "AI Tools": [
+    { name: 'ChatGPT', url: 'https://chat.openai.com' },
+    { name: 'Bard', url: 'https://bard.google.com' },
+    { name: 'Claude', url: 'https://www.anthropic.com/claude' },
+    { name: 'DALL·E', url: 'https://labs.openai.com' },
+    { name: 'Midjourney', url: 'https://www.midjourney.com' },
+    { name: 'Hugging Face', url: 'https://huggingface.co' },
+    { name: 'Runway', url: 'https://runwayml.com' },
+    { name: 'Black-Box', url: 'https://www.blackbox.ai/' },
+  ],
+  Design: [
+    { name: 'Figma', url: 'https://www.figma.com' },
+    { name: 'Canva', url: 'https://www.canva.com' },
+    { name: 'Adobe Express', url: 'https://www.adobe.com/express' },
+    { name: 'Sketch', url: 'https://www.sketch.com' },
+    { name: 'Affinity', url: 'https://affinity.serif.com' }
+  ],
+  "Developer Tools": [
+    { name: 'VS Code', url: 'https://code.visualstudio.com' },
+    { name: 'Replit', url: 'https://replit.com' },
+    { name: 'CodeSandbox', url: 'https://codesandbox.io' },
+    { name: 'Netlify', url: 'https://www.netlify.com' },
+    { name: 'Vercel', url: 'https://vercel.com' },
+    { name: 'Postman', url: 'https://www.postman.com' }
+  ],
+  Finance: [
+    { name: 'PayPal', url: 'https://www.paypal.com' },
+    { name: 'Stripe', url: 'https://stripe.com' },
+    { name: 'Coinbase', url: 'https://www.coinbase.com' },
+    { name: 'Robinhood', url: 'https://robinhood.com' },
+    { name: 'Binance', url: 'https://www.binance.com' }
+  ],
+  Communication: [
+    { name: 'WhatsApp', url: 'https://web.whatsapp.com' },
+    { name: 'Telegram', url: 'https://web.telegram.org' },
+    { name: 'Signal', url: 'https://signal.org' },
+    { name: 'Gmail', url: 'https://mail.google.com' },
+    { name: 'Outlook', url: 'https://outlook.live.com' }
+  ],
+  Gaming: [
+    { name: 'Steam', url: 'https://store.steampowered.com' },
+    { name: 'Epic Games', url: 'https://www.epicgames.com' },
+    { name: 'GOG', url: 'https://www.gog.com' },
+    { name: 'Xbox', url: 'https://www.xbox.com' },
+    { name: 'PlayStation', url: 'https://www.playstation.com' }
+  ],
+  Utilities: [
+    { name: '1Password', url: 'https://1password.com' },
+    { name: 'LastPass', url: 'https://www.lastpass.com' },
+    { name: 'Bitwarden', url: 'https://bitwarden.com' },
+    { name: 'IFTTT', url: 'https://ifttt.com' },
+    { name: 'Zapier', url: 'https://zapier.com' },
+    { name: 'Grammarly', url: 'https://grammarly.com' }
+  ],
+  Food: [
+    { name: 'Zomato', url: 'https://www.zomato.com' },
+    { name: 'Swiggy', url: 'https://www.swiggy.com' },
+    { name: 'Uber Eats', url: 'https://www.ubereats.com' },
+    { name: 'DoorDash', url: 'https://www.doordash.com' }
+  ],
+  Sports: [
+    { name: 'ESPN', url: 'https://www.espn.com' },
+    { name: 'Cricbuzz', url: 'https://www.cricbuzz.com' }
+  ],
+  Photography: [
+    { name: 'Unsplash', url: 'https://unsplash.com' },
+    { name: 'Pexels', url: 'https://www.pexels.com' },
+    { name: 'Flickr', url: 'https://www.flickr.com' }
+  ],
+  Weather: [
+    { name: 'AccuWeather', url: 'https://www.accuweather.com' },
+    { name: 'Weather.com', url: 'https://weather.com' }
+  ]
+};
+
+// populate category select
+const categorySelect = document.getElementById('categorySelect');
+Object.keys(DATA).forEach(cat => {
+  const opt = document.createElement('option');
+  opt.value = cat; opt.textContent = cat;
+  categorySelect.appendChild(opt);
+});
+
+// utils: create colorful favicon based on name
+function stringToColor(s){
+  let h = 0; for(let i=0;i<s.length;i++) h = s.charCodeAt(i) + ((h<<5)-h);
+  const hue = Math.abs(h) % 360; return `linear-gradient(135deg,hsl(${hue} 70% 50%), hsl(${(hue+40)%360} 70% 46%))`;
+}
+
+function createFaviconLetter(name){
+  const s = name.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  const div = document.createElement('div');
+  div.className = 'favicon'; div.textContent = s;
+  div.style.background = stringToColor(name);
+  div.style.color = 'white'; div.style.fontWeight='800';
+  return div;
+}
+
+function renderGrid(filter='All', q=''){
+  const grid = document.getElementById('mainGrid');
+  grid.innerHTML = '';
+  const query = q.trim().toLowerCase();
+  const cats = filter === 'All' ? Object.keys(DATA) : [filter];
+  cats.forEach((cat, idx) => {
+    const apps = DATA[cat].filter(a => a.name.toLowerCase().includes(query) || a.url.toLowerCase().includes(query));
+    if(!apps.length) return;
+    const card = document.createElement('section'); card.className = 'card';
+    // staggered reveal
+    setTimeout(()=> card.classList.add('visible'), 40*idx);
+
+    const titleRow = document.createElement('div'); titleRow.className = 'catTitle';
+    const h3 = document.createElement('h3'); h3.textContent = cat + ' (' + apps.length + ')';
+    titleRow.appendChild(h3);
+    const toolbar = document.createElement('div'); toolbar.className='toolbar';
+    // tags: popular quick links
+    const sample = apps.slice(0,3).map(a=>a.name).join(' • ');
+    const tag = document.createElement('div'); tag.className='tag'; tag.textContent = sample;
+    toolbar.appendChild(tag);
+    titleRow.appendChild(toolbar);
+
+    card.appendChild(titleRow);
+    const list = document.createElement('div'); list.className = 'appList';
+    apps.forEach(a => {
+      const row = document.createElement('div'); row.className = 'appRow';
+      const left = document.createElement('div'); left.className = 'appName';
+      left.appendChild(createFaviconLetter(a.name));
+      const txt = document.createElement('div');
+      const title = document.createElement('div'); title.textContent = a.name; title.style.fontWeight='700';
+      const meta = document.createElement('div'); meta.className='meta'; meta.textContent = a.url;
+      txt.appendChild(title); txt.appendChild(meta);
+      left.appendChild(txt);
+      const right = document.createElement('div'); right.className='btns';
+      const copyBtn = document.createElement('button'); copyBtn.className='btn copy'; copyBtn.textContent='Copy';
+      copyBtn.onclick = ()=> {
+        navigator.clipboard.writeText(a.url).then(()=>{ alert('Link copied to clipboard')}).catch(()=>{ alert('Could not copy — check browser permissions')});
+      };
+      const openBtn = document.createElement('button'); openBtn.className='btn open'; openBtn.textContent='Open';
+      openBtn.onclick = ()=> { window.open(a.url, '_blank', 'noopener'); };
+      right.appendChild(copyBtn); right.appendChild(openBtn);
+      row.appendChild(left); row.appendChild(right);
+      list.appendChild(row);
+    });
+    card.appendChild(list);
+    grid.appendChild(card);
+  });
+}
+
+// initial
+renderGrid('All', '');
+
+// interactions
+document.getElementById('searchInput').addEventListener('input', (e)=>{
+  renderGrid(categorySelect.value, e.target.value);
+});
+categorySelect.addEventListener('change', ()=>{
+  renderGrid(categorySelect.value, document.getElementById('searchInput').value);
+});
+
+// copy all links
+document.getElementById('copyAll').addEventListener('click', ()=>{
+  let txt = '';
+  Object.keys(DATA).forEach(cat => {
+    DATA[cat].forEach(a => { txt += `${cat} — ${a.name}: ${a.url}\n`; });
+  });
+  navigator.clipboard.writeText(txt).then(()=> alert('All links copied to clipboard')).catch(()=> alert('Copy failed — allow clipboard access or try in a regular browser'));
+});
+
+// export CSV
+document.getElementById('exportCSV').addEventListener('click', ()=>{
+  const rows = [['Category','App','URL']];
+  Object.keys(DATA).forEach(cat => DATA[cat].forEach(a => rows.push([cat,a.name,a.url])));
+  const csv = rows.map(r => r.map(c => '"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'apps-directory.csv'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+// download current HTML (serializes the page into a single file)
+document.getElementById('downloadHTML').addEventListener('click', ()=>{
+  const doc = '<!doctype html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([doc], {type: 'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'ultimate-app-directory-upgraded.html'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+</script>
+</body>
+</html>
